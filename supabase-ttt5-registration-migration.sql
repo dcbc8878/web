@@ -150,10 +150,88 @@ create policy "ttt5_slips_bucket_public_insert"
   to anon, authenticated
   with check (bucket_id = 'ttt5-slips');
 
+-- ---------- ttt5_addresses ----------
+-- Post-event delivery address form, now the default view at /ttt5.form.
+-- No RLS policies at all: the browser only reaches this table through
+-- the security-definer functions below. Every submission is a new row
+-- (no overwrite by name, so nobody can replace someone else's address);
+-- the admin view and CSV export use the newest row per name.
+create table if not exists public.ttt5_addresses (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null,
+  phone       text not null,
+  address     text not null,
+  postcode    text not null,
+  created_at  timestamptz not null default now()
+);
+
+alter table public.ttt5_addresses enable row level security;
+
+create or replace function public.ttt5addr_submit(input_name text, input_phone text, input_address text, input_postcode text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  n text := btrim(coalesce(input_name, ''));
+  p text := regexp_replace(coalesce(input_phone, ''), '\D', '', 'g');
+  a text := btrim(coalesce(input_address, ''));
+  z text := btrim(coalesce(input_postcode, ''));
+begin
+  if n = '' or length(n) > 200 then return false; end if;
+  if length(p) < 9 or length(p) > 15 then return false; end if;
+  if a = '' or length(a) > 1000 then return false; end if;
+  if z !~ '^\d{5}$' then return false; end if;
+  insert into public.ttt5_addresses (name, phone, address, postcode) values (n, p, a, z);
+  return true;
+end;
+$$;
+
+revoke all on function public.ttt5addr_submit(text, text, text, text) from public;
+grant execute on function public.ttt5addr_submit(text, text, text, text) to anon, authenticated;
+
+create or replace function public.ttt5addr_admin_list(input_pin text)
+returns setof public.ttt5_addresses
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select * from public.ttt5_addresses
+  where input_pin = 'TTT5'
+  order by created_at desc;
+$$;
+
+revoke all on function public.ttt5addr_admin_list(text) from public;
+grant execute on function public.ttt5addr_admin_list(text) to anon, authenticated;
+
+create or replace function public.ttt5addr_admin_delete(input_pin text, target_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if input_pin <> 'TTT5' then
+    return false;
+  end if;
+  delete from public.ttt5_addresses where id = target_id;
+  return found;
+end;
+$$;
+
+revoke all on function public.ttt5addr_admin_delete(text, uuid) from public;
+grant execute on function public.ttt5addr_admin_delete(text, uuid) to anon, authenticated;
+
 -- ============================================================
 -- TEARDOWN -- run manually once the event is over and this page is
 -- no longer needed. Uncomment and run in the SQL editor.
 -- ============================================================
+-- drop function if exists public.ttt5addr_admin_delete(text, uuid);
+-- drop function if exists public.ttt5addr_admin_list(text);
+-- drop function if exists public.ttt5addr_submit(text, text, text, text);
+-- drop table if exists public.ttt5_addresses;
 -- drop function if exists public.ttt5_admin_delete(text, uuid);
 -- drop function if exists public.ttt5_admin_list(text);
 -- drop function if exists public.ttt5_check_admin_pin(text);
