@@ -39,6 +39,11 @@
          Rebuild after changing either card's markup — see scripts/tailwind.cards.js. -->
     <link rel="stylesheet" href="/card.css?v=1">
 
+    <!-- The company card is one tap away and shares this stylesheet and
+         logo, so warm them now: by the time the rewind finishes there is
+         nothing left to fetch and the navigation lands on a painted page. -->
+    <link rel="prefetch" href="/businesscard/contact" as="document">
+    <link rel="prefetch" href="/businesscard/contact/index.html" as="document">
 
     <style>
         /* Before any stylesheet lands, so no frame is ever white. */
@@ -602,6 +607,16 @@
                     <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
                 </a>
 
+                <!-- The way back to the company's own card, which carries the
+                     office address, the LINE Official account and the site. -->
+                <a id="row-company" href="/businesscard/contact" class="action-row">
+                    <div class="action-icon bg-brand-dark"><i class="fa-regular fa-address-card"></i></div>
+                    <div class="min-w-0 flex-1">
+                        <p data-i18n="company_card" class="text-[11px] text-gray-400 font-light leading-none mb-1">ดูเพิ่มเติม</p>
+                        <p data-i18n="company_name" class="text-sm font-semibold text-gray-800">นามบัตรบริษัท</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                </a>
             </div>
 
             <!-- Mascot sits alongside the company details rather than on
@@ -669,7 +684,6 @@
 
         (function () {
             var link = document.getElementById('row-company');
-            if (!link) return; // the company card no longer exists as a separate page
             var still = window.matchMedia('(prefers-reduced-motion: reduce)');
             link.addEventListener('click', function (e) {
                 // let the browser handle new-tab / long-press / middle click

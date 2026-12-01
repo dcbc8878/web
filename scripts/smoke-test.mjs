@@ -47,6 +47,7 @@ const PAGES = [
   '/adminupload/index.html',
   '/program/downloader/index.html',
   '/businesscard/index.html',
+  '/businesscard/contact/index.html',
   '/businesscard.ttt/index.html',
   '/articles/index.html',
 ];

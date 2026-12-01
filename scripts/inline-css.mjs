@@ -29,6 +29,7 @@ const SITE_TARGETS = [
 ];
 const CARD_TARGETS = [
     'businesscard/index.html',
+    'businesscard/contact/index.html',
     'businesscard.ttt/index.html',
 ];
 
