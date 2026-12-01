@@ -30,7 +30,12 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
-    runs-on: ubuntu-latest
+    # Pinned rather than ubuntu-latest: when ubuntu-latest moved to 26.04,
+    # the pinned Playwright below refused to install its Chromium there
+    # ("does not support chromium on ubuntu26.04-x64") and every push
+    # deploy failed before reaching the smoke test. Bump this together
+    # with the Playwright version.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
