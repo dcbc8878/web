@@ -343,6 +343,7 @@ function sitemapXml(articles) {
         { loc: `${SITE_URL}/portal`, priority: '0.6' },
         { loc: `${SITE_URL}/review`, priority: '0.5' },
         { loc: `${SITE_URL}/businesscard`, priority: '0.4' },
+        { loc: `${SITE_URL}/businesscard/contact`, priority: '0.4' },
         ...articles.map((a) => ({
             loc: `${SITE_URL}/articles/${a.slug}`,
             priority: '0.7',

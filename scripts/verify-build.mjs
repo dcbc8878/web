@@ -23,6 +23,7 @@ const PAGES = [
   ['adminupload/index.html', 3000],
   ['program/downloader/index.html', 3000],
   ['businesscard/index.html', 3000],
+  ['businesscard/contact/index.html', 3000],
   ['businesscard.ttt/index.html', 3000],
   ['404.html', 1000],
 ];

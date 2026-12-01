@@ -27,6 +27,7 @@ const root = (...segments) => path.join(__dirname, '..', ...segments);
 module.exports = {
   content: [
     root('businesscard/index.html'),
+    root('businesscard/contact/index.html'),
     root('businesscard.ttt/index.html'),
   ],
   theme: {
