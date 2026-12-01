@@ -29,7 +29,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -83,6 +83,22 @@ jobs:
         with:
           path: "."
 
+      # The artifact API is eventually consistent: deploy-pages has looked up
+      # the artifact a fraction of a second after upload-pages-artifact
+      # finalized it, found 0, and failed the run ("No artifacts named
+      # github-pages were found") even though the upload succeeded. So the
+      # first attempt is allowed to fail and is retried once after a pause;
+      # the job still fails if the retry fails too.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retrying deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
